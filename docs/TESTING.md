@@ -14,7 +14,7 @@ file.
 
 Recorded on 31 December 2026 with Python 3.13.13 on Windows 10:
 
-**250 passed, 0 failed.**
+**299 passed, 0 failed.**
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -29,11 +29,12 @@ Recorded on 31 December 2026 with Python 3.13.13 on Windows 10:
 | `test_edge_cases.py` | 27 | Nine cases, each on all three search solvers |
 | `test_logic.py` | 24 | Rules, explanations, hints and forward chaining |
 | `test_puzzles.py` | 36 | Sample puzzles, unique solutions, difficulty labels |
-| `test_benchmark.py` | 9 | Benchmark of all four algorithms |
-| `test_charts.py` | 4 | Saved results and report charts |
-| `test_comparison.py` | 13 | Comparison page and its summary |
-| `test_ui.py` | 53 | Dashboard, solver page and hint panel |
-| **Total** | **250** | |
+| `test_benchmark.py` | 14 | Benchmark of all four algorithms, and its command |
+| `test_charts.py` | 6 | Saved results, report charts and their command |
+| `test_comparison.py` | 18 | Comparison page, its summary and CSV download |
+| `test_puzzle_file.py` | 17 | Saving and opening puzzle files |
+| `test_ui.py` | 73 | Dashboard, solver page, candidates and hint panel |
+| **Total** | **299** | |
 
 ## Required cases
 
@@ -48,6 +49,8 @@ Recorded on 31 December 2026 with Python 3.13.13 on Windows 10:
 | Empty puzzle | `test_edge_cases.py` |
 | Given numbers are preserved | `test_edge_cases.py`, `test_validator.py` |
 | Time limit | `test_edge_cases.py`, `test_ui.py` |
+| Wrong puzzle file | `test_puzzle_file.py` |
+| Wrong command | `test_benchmark.py`, `test_charts.py` |
 
 ## Sample input and output
 
@@ -90,13 +93,17 @@ The number 5 appears 2 times in box 1 (row 1, column 1; row 1, column 3).
 ## Other checks
 
 - **Can the tests fail?** During development, deliberate mistakes were made in
-  temporary copies of the code. The tests detected every one that was tried.
-- **Fresh installation:** The project files, without `.venv`, were copied to an empty
-  folder on the same computer. A new Python 3.13.13 environment was created there and
-  filled from `requirements.txt`, without using pip's download cache. `pip check`
-  found no problems, and all 250 tests passed. It has not been tested on a second
-  computer yet.
-- **Real browser:** All three pages were opened in Chrome and checked by screenshot.
+  temporary copies of the code. The tests detected every one that was tried. Ten of them were made in the
+  features added last.
+- **Fresh installation:** The repository was cloned into an empty folder on the same
+  computer. A new Python 3.13 environment was created there and filled from
+  `requirements.txt`. `pip check` found no problems, and all 299 tests passed. It has
+  not been tested on a second computer yet.
+- **Real browser:** Every demonstration step, Apply hint, the colours, the candidates,
+  the unfinished grid and the comparison of all puzzles were checked in Chrome.
+  Opening and downloading files was tested only with Streamlit's test tool.
+- **GitHub:** `.github/workflows/tests.yml` runs the tests for every pull request. Its
+  steps were tried on our laptop. The first run on GitHub happens after a push.
 
 ## Limits of the tests
 

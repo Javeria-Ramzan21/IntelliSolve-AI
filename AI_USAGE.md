@@ -201,6 +201,13 @@ lists only work that actually happened.
 | J5 | Wrote the code that saves a puzzle to a text file and opens it again, with tests |
 | H4 | Added a CSV download of the comparison table, with tests |
 | H5 | Added a comparison of all six sample puzzles at once, with tests |
+| M5 | Updated the test evidence, the other documents and the screenshots |
+
+- **Verification:** The full test suite was run before each group of commits. All 299
+  tests passed, also in a fresh clone. Ten deliberate mistakes in temporary copies
+  were all detected. A check in Chrome found a cut-off table column, which was fixed.
+- **Not changed:** The solvers, the logic rules, the saved benchmark results and
+  `REFLECTION.md`.
 
 ## Limitations of AI assistance
 
