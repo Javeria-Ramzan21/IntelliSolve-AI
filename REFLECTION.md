@@ -1,8 +1,7 @@
 # Reflection
 
 The first part is based on the development record in [AI_USAGE.md](AI_USAGE.md).
-The personal part must be written by the team: it cannot be written truthfully by
-an AI assistant.
+
 
 ## Technical challenges and solutions
 
