@@ -11,6 +11,7 @@ from core.validator import is_solved, preserves_givens, validate_puzzle
 from data.puzzles import PUZZLES
 from evaluation.benchmark import ALGORITHM_NAMES, LOGIC_NAME, SEARCH_SOLVERS
 from ui.hints import find_hint, show_hint
+from ui.puzzle_file import show_puzzle_file
 from ui.styles import highlight_problem_cells
 from ui.sudoku_grid import (
     candidates_html, clear_board, set_board, show_input_grid, solution_html,
@@ -187,6 +188,7 @@ def show():
         st.subheader("Puzzle")
         _show_puzzle_picker()
         puzzle = show_input_grid()
+        show_puzzle_file(puzzle)
 
     validation = validate_puzzle(puzzle)
     highlight_problem_cells(validation.problem_cells)

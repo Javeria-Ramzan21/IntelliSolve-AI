@@ -123,7 +123,7 @@ they must read it, test it and be able to explain it.
 | Yes | J2 | Tell the user when uniqueness could not be checked | Javeria |
 | Yes | J3 | Show given numbers and typed numbers differently | Javeria |
 | Yes | J4 | Show the candidates of each empty cell | Javeria |
-| | J5 | Save and reopen a puzzle as a file | Javeria |
+| Yes | J5 | Save and reopen a puzzle as a file | Javeria |
 | Yes | M1 | Test safety messages and unsolvable comparisons | Malaika |
 | Yes | M2 | Add an "Apply hint" button | Malaika |
 | Yes | M3 | Show every step of the Logic Engine as a list | Malaika |

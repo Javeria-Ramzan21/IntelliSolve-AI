@@ -198,6 +198,7 @@ lists only work that actually happened.
 | M4 | Added a switch that shows the unfinished grid when logic gets stuck, with tests |
 | J3 | Gave numbers typed into a loaded puzzle their own colour, with tests |
 | J4 | Added a switch that shows the candidates of every empty cell, with tests |
+| J5 | Wrote the code that saves a puzzle to a text file and opens it again, with tests |
 
 ## Limitations of AI assistance
 
