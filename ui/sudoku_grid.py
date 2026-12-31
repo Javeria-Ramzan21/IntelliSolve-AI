@@ -88,16 +88,19 @@ def show_input_grid():
 
 
 def solution_html(puzzle, solution):
-    """Return the solution as an HTML table.
+    """Return a full or partly filled grid as an HTML table.
 
-    Given numbers and solved numbers get different CSS classes.
+    Given numbers and solved numbers get different CSS classes. Cells that are
+    still empty stay blank.
     """
+    def cell_html(row, col):
+        if solution[row][col] == EMPTY:
+            return "<td></td>"
+        style = "solved" if puzzle[row][col] == EMPTY else "given"
+        return f'<td class="{style}">{solution[row][col]}</td>'
+
     rows = []
     for row in range(SIZE):
-        cells = "".join(
-            f'<td class="{"solved" if puzzle[row][col] == EMPTY else "given"}">'
-            f"{solution[row][col]}</td>"
-            for col in range(SIZE)
-        )
+        cells = "".join(cell_html(row, col) for col in range(SIZE))
         rows.append(f"<tr>{cells}</tr>")
     return f'<table class="solution">{"".join(rows)}</table>'

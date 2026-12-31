@@ -195,6 +195,7 @@ lists only work that actually happened.
 | J2 | Added a message for when the check for other solutions runs out of time, with tests |
 | M2 | Added the Apply hint button, which refuses to act if the grid has changed, with tests |
 | M3 | Added a table of the Logic Engine's steps, with tests that follow the steps by hand |
+| M4 | Added a switch that shows the unfinished grid when logic gets stuck, with tests |
 
 ## Limitations of AI assistance
 

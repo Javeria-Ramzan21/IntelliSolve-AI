@@ -217,6 +217,24 @@ def test_logic_engine_lists_its_steps_in_order(app, sample):
     assert grid == result.grid
 
 
+def test_unfinished_grid_is_shown_only_on_request(app):
+    sample = PUZZLES[4]
+    solve_with_logic_engine(app, sample)
+    assert shown_solutions(app) == []
+    app.toggle(key="show_partial").set_value(True).run()
+    (html,) = shown_solutions(app)
+    given = sum(value != 0 for row in sample.grid for value in row)
+    assert html.count('class="given"') == given
+    assert html.count('class="solved"') == 13
+    assert html.count("<td></td>") == 81 - given - 13
+    assert any("Not a solution" in caption.value for caption in app.caption)
+
+
+def test_unfinished_grid_is_not_offered_without_steps(app):
+    solve_with_logic_engine(app, PUZZLES[5])
+    assert len(app.toggle) == 0
+
+
 def test_no_step_list_without_logic_steps(app):
     solve_with_logic_engine(app, PUZZLES[5])  # Stuck before the first step
     assert len(app.dataframe) == 0

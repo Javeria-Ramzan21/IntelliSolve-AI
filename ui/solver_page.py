@@ -121,6 +121,13 @@ def _show_logic_outcome(puzzle, result):
             f"It filled {len(result.steps)} of "
             f"{len(get_empty_cells(puzzle))} empty cells before it stopped."
         )
+        # Off at first, so that an unfinished grid is not mistaken for an answer.
+        if result.steps and st.toggle("Show the unfinished grid", key="show_partial"):
+            st.html(solution_html(puzzle, result.grid))
+            st.caption(
+                "Not a solution. Teal numbers were deduced from the numbers in the "
+                "puzzle. Blank cells were not solved."
+            )
 
     if result.steps:
         with st.expander("Show every step in order"):
