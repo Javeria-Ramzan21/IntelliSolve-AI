@@ -238,6 +238,20 @@ def test_several_solutions_are_mentioned(app, loaded):
     assert any("more than one solution" in info.value for info in app.info)
 
 
+def test_unfinished_uniqueness_check_is_reported(loaded, monkeypatch):
+    monkeypatch.setattr(solver_page, "UNIQUENESS_TIME_LIMIT", 0.0)
+    click(loaded, "solve")
+    assert len(shown_solutions(loaded)) == 1  # The solution itself is still correct
+    assert "could not check" in loaded.info[0].value
+    assert "only solution" in loaded.info[0].value
+
+
+def test_unique_solution_needs_no_message(loaded):
+    click(loaded, "solve")
+    assert len(shown_solutions(loaded)) == 1
+    assert len(loaded.info) == 0
+
+
 def test_old_answer_disappears_when_the_puzzle_changes(loaded):
     click(loaded, "solve")
     assert shown_solutions(loaded)

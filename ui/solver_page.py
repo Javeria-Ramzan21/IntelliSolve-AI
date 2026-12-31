@@ -117,6 +117,11 @@ def _show_search_outcome(outcome):
         _show_solution(puzzle, result.solution)
         if outcome["other_solutions"]:
             st.info("This puzzle has more than one solution. This is one of them.")
+        elif outcome["other_solutions"] is None:  # Unknown is not the same as "no"
+            st.info(
+                f"The app could not check within {UNIQUENESS_TIME_LIMIT:g} seconds "
+                "whether this is the only solution."
+            )
         return
 
     if result.status is SolveStatus.UNSOLVABLE:
