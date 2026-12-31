@@ -35,6 +35,11 @@ runs in a live demo, because it can take much longer.
 - **Fresh input:** press **Clear grid** and type any puzzle.
 - **Several solutions:** clear the grid and press **Solve**. The app says that this
   is one of several solutions.
+- **Domains:** turn on **Show candidates** to show every cell's possible numbers.
+- **Logic step by step:** load **Euler Grid 6**, choose **Logic Engine** and press
+  **Solve**. Then open **Show every step in order**.
+- **More evidence:** compare **All sample puzzles** with 1 run. It took about 13
+  seconds in our browser test.
 - **No logical move:** load **Arto Inkala** and press **Hint**.
 - **Proof of testing:** run `.\.venv\Scripts\python.exe -m pytest -v`. It takes one
   to two minutes.

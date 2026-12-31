@@ -24,8 +24,11 @@ able to explain its reasoning.
 - Type a puzzle or load one of six verified samples.
 - Clear messages for duplicates, invalid values and unsolvable puzzles.
 - Four ways to solve: three search algorithms and a logic engine.
-- Hints with a highlighted cell and the reason why the number is correct.
-- A comparison page with a table, charts and an automatic summary.
+- Hints with a highlighted cell, the reason why the number is correct, and a button
+  that applies them.
+- Candidates for every empty cell, and every step of the logic engine in order.
+- Puzzles can be saved as a text file and opened again.
+- A comparison page with a table, charts, an automatic summary and a CSV download.
 
 ## AI concepts
 
@@ -76,13 +79,25 @@ to stop the app.
 |---|---|
 | Home | Introduces the project and the team |
 | Solve a Puzzle | Load or type a puzzle, check it, get a hint, or solve it with any of the four algorithms |
-| Compare Algorithms | Run all four algorithms on one puzzle and compare the results |
+| Compare Algorithms | Run all four algorithms on one puzzle, or on all six samples, and compare the results |
 
 **Hints.** The Hint button suggests one number, highlights its cell and explains
 which rule proves it. The app never guesses: if Naked Singles and Hidden Singles
 find nothing, it says so. Before showing a hint, it also checks that the grid can
 still be solved, because a wrong number entered earlier would make hints wrong.
 If that check runs out of time, no hint is shown, because the answer is unknown.
+
+Press **Apply hint** to place the suggested number.
+
+**Colours.** After you load a puzzle, its own numbers are dark and the numbers you add
+are teal. Turn on **Show candidates** to see what each empty cell could contain.
+
+**Puzzle files.** A saved puzzle has nine lines of nine digits, and 0 means an empty
+cell. You can edit it in Notepad. Opening a file replaces the grid only after you
+press **Open this puzzle**.
+
+**When logic gets stuck.** The page can show the unfinished grid, clearly marked as
+not a solution, and a list of the steps that were made.
 
 **Comparison.** All four algorithms run on the same puzzle: a sample, or the one
 you typed. Measurements that do not apply are shown as N/A. If the Logic Engine
@@ -102,6 +117,8 @@ the benchmark results below, because the app itself also uses the computer.
 
 ![Algorithm comparison](docs/images/comparison.png)
 
+![Candidates of every empty cell](docs/images/candidates.png)
+
 ## Architecture
 
 Each layer uses only the layers below it. Diagrams are in [FLOW.md](FLOW.md).
@@ -118,6 +135,7 @@ Each layer uses only the layers below it. Diagrams are in [FLOW.md](FLOW.md).
 | `assets/` | Logo |
 | `docs/` | Viva notes, demo plan, test evidence, results and images |
 | `tests/` | Automated tests |
+| `.github/workflows/` | Runs the tests on GitHub for every pull request |
 
 ## Sample puzzles
 
