@@ -149,6 +149,33 @@ lists only work that actually happened.
 - **Verification:** Six test cases were added, and all 246 tests passed. Putting
   the old mistake back in a temporary copy made the new tests fail, as expected.
 
+## Phase 8: Documentation and viva (31 December 2026)
+
+- **Prompt (summarised):** Phase 7 approved; complete Phase 8 only.
+- **AI contribution:** Claude wrote `AGENTS.md`, `CLAUDE.md`, `DECISIONS.md`,
+  `FLOW.md`, `CONTRIBUTING.md`, the files in `docs/`, and the factual part of
+  `REFLECTION.md`. It extended `README.md`, added a `--save` option to the
+  benchmark, and wrote `evaluation/charts.py` with `tests/test_charts.py`.
+- **Sources checked:** All six puzzle grids were compared with public pages:
+  Wikipedia, Project Euler and SudokuWiki. All six match.
+- **Verification:** All 250 tests passed, run in three groups. A fresh
+  installation in an empty folder also worked (246 tests existed at that time).
+  Links, file names, function names and diagrams in the documents were checked.
+- **Not done by AI:** The personal reflections. Each member must write their own.
+
+### Phase 8 review: documentation accuracy
+
+- **Human review:** The user asked for a check of every document, puzzle source,
+  demonstration step and the clean installation.
+- **Corrections:** The demo now replaces the 3 in row 1, column 2, and explains
+  that it needs a double-click. Two inexact statements in `AGENTS.md` and two in
+  `DECISIONS.md` were corrected. `CONTRIBUTING.md` now says clearly that it
+  describes a plan and not completed work.
+- **Verification:** Every demo step was performed in the running app with mouse
+  and keyboard events. All six puzzle grids were compared with their sources
+  again, all 81 cells each. The installation was repeated in a new copy, where all
+  250 tests passed.
+
 ## Limitations of AI assistance
 
 - AI-generated code and explanations can be wrong, so they must be tested and

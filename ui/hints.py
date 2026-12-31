@@ -27,7 +27,8 @@ class Solvability(Enum):
 def check_solvability(puzzle):
     """Search for one solution and return a Solvability.
 
-    Running out of time proves nothing, so it is never reported as solvable.
+    UNKNOWN means that time ran out: the puzzle is neither confirmed solvable nor
+    confirmed unsolvable.
     """
     try:
         found = count_solutions(puzzle, limit=1, time_limit=CHECK_TIME_LIMIT)

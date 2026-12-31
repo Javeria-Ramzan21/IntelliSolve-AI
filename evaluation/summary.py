@@ -21,8 +21,9 @@ def _compare_mrv_with_baseline(basic, mrv):
     if mrv.median_seconds < basic.median_seconds:
         return f"{counts} MRV was also faster."
     return (
-        f"{counts} MRV was still not faster, because it recalculates the candidates "
-        "of every empty cell at each node. Fewer nodes do not always mean less time."
+        f"{counts} MRV was still not faster, because at each node it examines the "
+        "empty cells and recalculates their candidates, stopping early only at a cell "
+        "with none. Fewer nodes do not always mean less time."
     )
 
 

@@ -4,6 +4,8 @@ Run it from the project folder:
 
     .venv/Scripts/python.exe -m evaluation.benchmark
 
+Add --save to also write the results to docs/benchmark_results.md.
+
 How it is kept fair:
 - Every algorithm gets the same puzzles, on the same computer, in the same run.
 - Each is timed several times and the MEDIAN is reported, so one slow run
@@ -19,6 +21,7 @@ Nodes, backtracks and deductions are the same in every run. Times are not.
 import argparse
 import platform
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
@@ -33,6 +36,7 @@ LOGIC_NAME = "Logic Engine"
 SEARCH_SOLVERS = (backtracking, mrv_solver, forward_checking)
 ALGORITHM_NAMES = tuple(solver.NAME for solver in SEARCH_SOLVERS) + (LOGIC_NAME,)
 NOT_APPLICABLE = "N/A"
+RESULTS_FILE = Path(__file__).resolve().parent.parent / "docs" / "benchmark_results.md"
 
 
 @dataclass
@@ -156,17 +160,27 @@ def format_success_rates(rows):
     return "\n".join(lines)
 
 
+def build_report(rows, repeats):
+    """Return the test conditions, the table and the success rates as text."""
+    return (
+        f"Python {platform.python_version()} on {platform.system()} "
+        f"{platform.release()}, {platform.processor()}\n"
+        f"Times are the median of {repeats} runs.\n\n"
+        f"{format_table(rows)}\n\n{format_success_rates(rows)}\n"
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description="Compare the Sudoku algorithms.")
     parser.add_argument("--repeats", type=int, default=5, help="runs per algorithm")
-    repeats = parser.parse_args().repeats
+    parser.add_argument("--save", action="store_true", help="also save the results")
+    options = parser.parse_args()
 
-    print(f"Python {platform.python_version()} on {platform.system()} "
-          f"{platform.release()}, {platform.processor()}")
-    print(f"Times are the median of {repeats} runs.\n")
-    rows = run_benchmark(repeats=repeats)
-    print(format_table(rows))
-    print("\n" + format_success_rates(rows))
+    report = build_report(run_benchmark(repeats=options.repeats), options.repeats)
+    print(report)
+    if options.save:
+        RESULTS_FILE.write_text(report, encoding="utf-8")
+        print(f"Saved to {RESULTS_FILE}")
 
 
 if __name__ == "__main__":

@@ -3,15 +3,43 @@
 A university AI project that solves Sudoku puzzles, explains logical hints and
 compares algorithms.
 
-> **Status: Phase 7 of 8 (Hints and comparison).** The app can check and solve
-> puzzles, give explained hints and compare all four algorithms. The remaining
-> documentation and viva notes are part of Phase 8.
+![The IntelliSolve home page](docs/images/home.png)
+
+## Problem statement
+
+Many real problems, such as timetables and staff rosters, ask for values that obey a
+set of rules. Trying every combination is far too slow. Sudoku is a small, clear
+example of this kind of problem. A useful solver should be correct, efficient, and
+able to explain its reasoning.
+
+## Objectives
+
+- Describe Sudoku as a Constraint Satisfaction Problem.
+- Solve it with three search algorithms, and measure how they differ.
+- Give hints that are proved by logical rules and explained in plain English.
+- Compare the algorithms fairly, using real measurements only.
+
+## Main features
+
+- Type a puzzle or load one of six verified samples.
+- Clear messages for duplicates, invalid values and unsolvable puzzles.
+- Four ways to solve: three search algorithms and a logic engine.
+- Hints with a highlighted cell and the reason why the number is correct.
+- A comparison page with a table, charts and an automatic summary.
 
 ## AI concepts
 
-1. **Constraint Satisfaction Problem:** Sudoku as variables, domains and constraints.
-2. **Search:** Basic Backtracking, MRV, and MRV with Forward Checking.
-3. **Logic:** Naked Singles, Hidden Singles and candidate elimination.
+| Concept | How it is used | Where |
+|---|---|---|
+| **Constraint Satisfaction** | Empty cells are variables, candidates are domains, Sudoku rules are constraints | `core/constraints.py`, `core/candidates.py` |
+| **Search** | Basic Backtracking (uninformed), MRV (variable-ordering heuristic), and MRV with Forward Checking | `algorithms/backtracking.py`, `mrv_solver.py`, `forward_checking.py` |
+| **Logic** | IF-THEN rules (Naked and Hidden Singles), candidate elimination, forward chaining | `algorithms/logic_engine.py` |
+
+## Technology
+
+Python 3.13, Streamlit (interface), NumPy (medians), Plotly (charts in the app),
+Matplotlib (charts in the documentation) and Pytest (tests). Everything is free and
+runs locally. No API key is needed.
 
 ## Installation (Windows, PowerShell)
 
@@ -62,7 +90,22 @@ gets stuck, it is marked "Stuck (not solved)" and left out of the time chart,
 because it did not finish the same job. Times in the app are usually slower than
 the benchmark results below, because the app itself also uses the computer.
 
-## Folders
+## Screenshots
+
+| Hint with its explanation | Solved puzzle |
+|---|---|
+| ![Hint](docs/images/hint.png) | ![Solved puzzle](docs/images/solved.png) |
+
+| Invalid puzzle | A wrong number that breaks no rule |
+|---|---|
+| ![Invalid puzzle](docs/images/invalid.png) | ![Wrong number detected](docs/images/wrong_number.png) |
+
+![Algorithm comparison](docs/images/comparison.png)
+
+## Architecture
+
+Each layer uses only the layers below it. Diagrams are in [FLOW.md](FLOW.md).
+
 
 | Folder | Purpose |
 |---|---|
@@ -73,11 +116,17 @@ the benchmark results below, because the app itself also uses the computer.
 | `app.py` | Starts the app and switches between pages |
 | `ui/` | Streamlit screens |
 | `assets/` | Logo |
+| `docs/` | Viva notes, demo plan, test evidence, results and images |
 | `tests/` | Automated tests |
 
 ## Sample puzzles
 
-The six sample puzzles in `data/puzzles.py` are intended to correspond to the Wikipedia Sudoku example, four grids from Project Euler Problem 96, and a hard puzzle attributed to Arto Inkala. Their original sources still need verification.
+The six puzzles are in `data/puzzles.py`. Their grids were compared with these
+sources on 31 December 2026, and all six match:
+
+- **Wikipedia Example:** the first image in [Wikipedia's Sudoku article](https://en.wikipedia.org/wiki/Sudoku).
+- **Euler Grids 1, 2, 3 and 6:** the data file of [Project Euler Problem 96](https://projecteuler.net/problem=96).
+- **Arto Inkala:** the puzzle published by [SudokuWiki](https://www.sudokuwiki.org/Arto_Inkala_Sudoku) under his name.
 
 **Exactly one solution.** `algorithms/solution_counter.py` searches for solutions
 and stops as soon as it finds a second one. A puzzle is accepted only if the count
@@ -113,6 +162,9 @@ These labels are our own definition. Newspapers and websites may use others.
 ```powershell
 .\.venv\Scripts\python.exe -m evaluation.benchmark
 ```
+
+Add `--save` to store the results in `docs/benchmark_results.md`. Then
+`-m evaluation.charts` draws the two charts below from that file.
 
 **Method:** Each algorithm solves each puzzle 5 times, in rounds, and the median
 time is reported. Validation is not timed. Every answer is checked against the
@@ -158,6 +210,12 @@ in every run. Times will differ on other computers and vary between runs.
 
 The search solvers each solved 6 of 6 puzzles. The logic engine solved 4 of 6.
 
+![Median solving time of the three search solvers](docs/images/chart_time.png)
+
+![Search nodes explored by the three search solvers](docs/images/chart_nodes.png)
+
+The charts use a logarithmic scale: each labelled step is ten times more.
+
 ### What the measurements show
 
 - **Among the three search solvers, MRV + Forward Checking had the lowest median solving time on all six puzzles.** The logic engine solved only four puzzles, so its times on the other two are not comparable solving times.
@@ -168,8 +226,9 @@ The search solvers each solved 6 of 6 puzzles. The logic engine solved 4 of 6.
 
 ### Why (from the design of the algorithms)
 
-- MRV recalculates the candidates of every empty cell at each node, so each node
-  costs more. This pays off only when it avoids enough nodes.
+- At each node, MRV examines the empty cells and recalculates their candidates. It
+  stops early only if it finds a cell with no candidates, which is a dead end. Each
+  node therefore costs more, which pays off only when MRV avoids enough nodes.
 - Forward Checking updates only the cells affected by a move. It makes the same
   choices as MRV, so the backtracks match, but skips states that are dead ends.
 - Basic Backtracking depends heavily on where the given numbers are, because it
@@ -180,6 +239,20 @@ The search solvers each solved 6 of 6 puzzles. The logic engine solved 4 of 6.
 Six puzzles are too few to say that one algorithm is always the fastest. Times
 of a few milliseconds vary a lot between runs, so small differences between them
 mean little.
+
+## Documentation
+
+| File | Contents |
+|---|---|
+| [FLOW.md](FLOW.md) | Architecture and process diagrams |
+| [DECISIONS.md](DECISIONS.md) | Why each technology and algorithm was chosen, and tools explored |
+| [docs/VIVA_NOTES.md](docs/VIVA_NOTES.md) | Concepts, code walkthrough, questions and answers |
+| [docs/DEMO.md](docs/DEMO.md) | A 2–3 minute demonstration plan |
+| [docs/TESTING.md](docs/TESTING.md) | Test results, sample input and output |
+| [AI_USAGE.md](AI_USAGE.md) | How AI assistance was used |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Planned responsibilities and GitHub plan |
+| [REFLECTION.md](REFLECTION.md) | Challenges, limitations and lessons |
+| [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Instructions for AI coding assistants |
 
 ## Team
 

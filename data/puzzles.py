@@ -3,9 +3,10 @@
 The labels are not opinions. tests/test_puzzles.py checks that each puzzle has
 exactly one solution and that its label matches evaluation/difficulty.py.
 
-The puzzles are intended to correspond to the Wikipedia Sudoku example, four
-grids from Project Euler Problem 96, and a hard puzzle attributed to Arto
-Inkala. Their original sources have not yet been verified.
+Sources, checked digit by digit on 31 December 2026:
+- Wikipedia Example: first image in https://en.wikipedia.org/wiki/Sudoku
+- Euler Grids 1, 2, 3, 6: https://projecteuler.net/problem=96 (sudoku.txt)
+- Arto Inkala: https://www.sudokuwiki.org/Arto_Inkala_Sudoku
 """
 
 from dataclasses import dataclass
