@@ -398,6 +398,35 @@ def test_hint_disappears_when_the_puzzle_changes(loaded):
     assert len(loaded.success) == 0
 
 
+def test_apply_hint_fills_only_the_suggested_cell(loaded):
+    click(loaded, "hint")
+    click(loaded, "apply_hint")
+    assert not loaded.exception
+    expected = EXAMPLE.grid
+    expected[4][4] = 5
+    assert read_boxes(loaded) == as_boxes(expected)
+    assert hinted_cells(loaded) == []  # The old hint is gone
+    click(loaded, "hint")  # The next hint uses the new number
+    assert "row 5, column 5" not in loaded.success[0].value
+
+
+def test_hint_is_not_applied_after_a_last_moment_change(loaded):
+    """The user types a number and presses Apply hint straight afterwards."""
+    click(loaded, "hint")
+    loaded.text_input(key="cell_0_2").set_value("4")  # Sent with the click
+    click(loaded, "apply_hint")
+    expected = EXAMPLE.grid
+    expected[0][2] = 4
+    assert read_boxes(loaded) == as_boxes(expected)
+
+
+def test_apply_hint_is_offered_only_for_a_move(loaded):
+    assert "apply_hint" not in [button.key for button in loaded.button]
+    type_in(loaded, 0, 2, "1")  # Breaks no rule, but the answer is 4
+    click(loaded, "hint")
+    assert "apply_hint" not in [button.key for button in loaded.button]
+
+
 def test_hint_and_solution_replace_each_other(loaded):
     click(loaded, "solve")
     click(loaded, "hint")

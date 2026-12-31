@@ -177,7 +177,7 @@ def show():
         last_hint = st.session_state.get("last_hint")
         # Old results must not be shown next to a puzzle that has changed.
         if last_hint and last_hint[0] == puzzle:
-            show_hint(last_hint[1])
+            show_hint(*last_hint)
         elif outcome and outcome["puzzle"] == puzzle:
             if outcome["algorithm"] == LOGIC_NAME:
                 _show_logic_outcome(puzzle, outcome["result"])

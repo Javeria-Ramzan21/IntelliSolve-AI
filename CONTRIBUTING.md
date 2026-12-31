@@ -125,7 +125,7 @@ they must read it, test it and be able to explain it.
 | | J4 | Show the candidates of each empty cell | Javeria |
 | | J5 | Save and reopen a puzzle as a file | Javeria |
 | Yes | M1 | Test safety messages and unsolvable comparisons | Malaika |
-| | M2 | Add an "Apply hint" button | Malaika |
+| Yes | M2 | Add an "Apply hint" button | Malaika |
 | | M3 | Show every step of the Logic Engine as a list | Malaika |
 | | M4 | Show the partly filled grid when the Logic Engine gets stuck | Malaika |
 | | M5 | Update the testing evidence, after all code tasks | Malaika |

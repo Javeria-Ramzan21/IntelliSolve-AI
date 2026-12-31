@@ -43,6 +43,21 @@ def clear_board():
     set_board([[EMPTY] * SIZE for _ in range(SIZE)])
 
 
+def place_number(puzzle, row, col, number):
+    """Write one number into the grid, if the grid still equals puzzle.
+
+    The user may type something just before pressing the button. Then the number
+    was suggested for an older grid, so nothing is placed. Like set_board(), use
+    it from a button's on_click.
+    """
+    boxes = [
+        [text_to_value(st.session_state[cell_key(r, c)]) for c in range(SIZE)]
+        for r in range(SIZE)
+    ]
+    if boxes == puzzle:
+        st.session_state[cell_key(row, col)] = str(number)
+
+
 def current_grid():
     """Return the puzzle as a grid, even when its page is not on screen."""
     if BOARD not in st.session_state:
