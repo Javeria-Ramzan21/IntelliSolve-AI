@@ -80,6 +80,13 @@ def apply_styles():
     st.html(f"<style>{APP_CSS}</style>")
 
 
+def highlight_typed_cells(cells):
+    """Show numbers the user added in teal, like the solver's numbers."""
+    if cells:
+        st.html(f"<style>{_input_selector(cells)} {{ color: {TEAL}; "
+                f"background: {LIGHT_TEAL}; }}</style>")
+
+
 def highlight_problem_cells(cells):
     """Colour the given input cells red."""
     if cells:

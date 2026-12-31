@@ -8,9 +8,10 @@ boxes of a page that is not on screen. So the puzzle is kept in our own
 import streamlit as st
 
 from core.constraints import EMPTY, SIZE
-from ui.styles import cell_key
+from ui.styles import cell_key, highlight_typed_cells
 
 BOARD = "board"
+LOADED = "loaded_grid"  # The puzzle as it was loaded, before the user added numbers
 DIGIT_TEXT = tuple("123456789")
 
 
@@ -33,6 +34,7 @@ def set_board(grid):
     """
     board = [["" if value == EMPTY else str(value) for value in row] for row in grid]
     st.session_state[BOARD] = board
+    st.session_state[LOADED] = [list(row) for row in grid]
     for row in range(SIZE):
         for col in range(SIZE):
             st.session_state[cell_key(row, col)] = board[row][col]
@@ -65,6 +67,22 @@ def current_grid():
     return [[text_to_value(text) for text in row] for row in st.session_state[BOARD]]
 
 
+def find_typed_cells(loaded, grid):
+    """Return the cells whose number was typed into a loaded puzzle.
+
+    In a puzzle that was typed from the start, every number is a given number,
+    so there is nothing to tell apart.
+    """
+    if all(value == EMPTY for row in loaded for value in row):
+        return []
+    return [
+        (row, col)
+        for row in range(SIZE)
+        for col in range(SIZE)
+        if grid[row][col] not in (EMPTY, loaded[row][col])
+    ]
+
+
 def show_input_grid():
     """Draw the 81 boxes and return the current grid."""
     if BOARD not in st.session_state:
@@ -84,7 +102,13 @@ def show_input_grid():
                     max_chars=1,
                     label_visibility="collapsed",
                 )
-    return current_grid()
+
+    grid = current_grid()
+    typed = find_typed_cells(st.session_state[LOADED], grid)
+    highlight_typed_cells(typed)
+    if typed:
+        st.caption("Dark numbers were loaded. Teal numbers were added by you.")
+    return grid
 
 
 def solution_html(puzzle, solution):

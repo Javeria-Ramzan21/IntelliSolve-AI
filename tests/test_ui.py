@@ -14,7 +14,7 @@ from core.constraints import find_conflicts
 from core.validator import is_solved, validate_puzzle
 from data.puzzles import PUZZLES
 from ui import hints, solver_page
-from ui.styles import LIGHT_AMBER
+from ui.styles import LIGHT_AMBER, TEAL
 from ui.sudoku_grid import solution_html, text_to_value
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
@@ -107,6 +107,46 @@ def test_every_sample_can_be_loaded(app, sample):
 def test_clear_empties_the_grid(loaded):
     click(loaded, "clear")
     assert read_boxes(loaded) == [[""] * 9] * 9
+
+
+def typed_cells_css(app):
+    """Return the CSS that marks typed numbers, or "" if there is none."""
+    found = [h.proto.body for h in app.get("html")
+             if h.proto.body.startswith("<style>.st-key") and f"color: {TEAL}" in h.proto.body]
+    return "".join(found)
+
+
+def test_typed_numbers_look_different_from_loaded_ones(loaded):
+    assert typed_cells_css(loaded) == ""
+    type_in(loaded, 0, 2, "4")   # Fills an empty cell
+    type_in(loaded, 8, 8, "3")   # Replaces the loaded 9
+    css = typed_cells_css(loaded)
+    assert css.count("st-key-cell") == 2
+    assert "cell_0_2" in css and "cell_8_8" in css
+    type_in(loaded, 0, 2, "")
+    type_in(loaded, 8, 8, "9")
+    assert typed_cells_css(loaded) == ""
+
+
+def test_typed_numbers_are_remembered_on_another_page(loaded):
+    type_in(loaded, 0, 2, "4")
+    loaded.radio(key="page").set_value("Home").run()
+    loaded.radio(key="page").set_value("Solve a Puzzle").run()
+    assert "cell_0_2" in typed_cells_css(loaded)
+
+
+def test_puzzle_typed_from_the_start_has_only_given_numbers(app):
+    type_in(app, 0, 0, "5")
+    assert typed_cells_css(app) == ""
+
+
+def test_loading_or_clearing_forgets_typed_numbers(loaded):
+    type_in(loaded, 0, 2, "4")
+    click(loaded, "load")
+    assert typed_cells_css(loaded) == ""
+    type_in(loaded, 0, 2, "4")
+    click(loaded, "clear")
+    assert typed_cells_css(loaded) == ""
 
 
 # --- Validation ---
@@ -232,7 +272,7 @@ def test_unfinished_grid_is_shown_only_on_request(app):
 
 def test_unfinished_grid_is_not_offered_without_steps(app):
     solve_with_logic_engine(app, PUZZLES[5])
-    assert len(app.toggle) == 0
+    assert "show_partial" not in [toggle.key for toggle in app.toggle]
 
 
 def test_no_step_list_without_logic_steps(app):

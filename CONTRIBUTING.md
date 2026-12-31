@@ -121,7 +121,7 @@ they must read it, test it and be able to explain it.
 |---|---|---|---|
 | Yes | J1 | Document the one-laptop workflow | Javeria |
 | Yes | J2 | Tell the user when uniqueness could not be checked | Javeria |
-| | J3 | Show given numbers and typed numbers differently | Javeria |
+| Yes | J3 | Show given numbers and typed numbers differently | Javeria |
 | | J4 | Show the candidates of each empty cell | Javeria |
 | | J5 | Save and reopen a puzzle as a file | Javeria |
 | Yes | M1 | Test safety messages and unsolvable comparisons | Malaika |
