@@ -176,6 +176,19 @@ lists only work that actually happened.
   again, all 81 cells each. The installation was repeated in a new copy, where all
   250 tests passed.
 
+## Planned improvements (31 December 2026)
+
+- **Prompt (summarised):** The team approved a list of improvements and asked Claude
+  to implement, test and commit them without further approval, because of a deadline.
+- **Human contribution:** The team chose the scope, set the rules and decided which
+  ideas to leave out. The team still has to review the code.
+- **AI contribution:** Claude proposed the list, and wrote the code, tests and
+  documentation of every task below.
+
+| Task | What Claude did |
+|---|---|
+| J1 | Rewrote `CONTRIBUTING.md` for a team that shares one laptop |
+
 ## Limitations of AI assistance
 
 - AI-generated code and explanations can be wrong, so they must be tested and

@@ -250,7 +250,7 @@ mean little.
 | [docs/DEMO.md](docs/DEMO.md) | A 2–3 minute demonstration plan |
 | [docs/TESTING.md](docs/TESTING.md) | Test results, sample input and output |
 | [AI_USAGE.md](AI_USAGE.md) | How AI assistance was used |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Planned responsibilities and GitHub plan |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | One-laptop workflow, responsibilities and contribution plan |
 | [REFLECTION.md](REFLECTION.md) | Challenges, limitations and lessons |
 | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) | Instructions for AI coding assistants |
 
