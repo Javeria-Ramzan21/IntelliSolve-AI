@@ -113,6 +113,22 @@ def test_empty_or_invalid_own_puzzle_is_not_compared():
     assert "compare" not in [button.key for button in app.button]
 
 
+def test_unsolvable_own_puzzle_is_explained_without_charts():
+    app = open_with_own_puzzle(None)
+    app.radio(key="page").set_value("Solve a Puzzle").run()
+    app.text_input(key="cell_0_2").set_value("1").run()  # The answer is 4
+    app.radio(key="page").set_value("Compare Algorithms").run()
+    app.selectbox(key="compare_puzzle").select(OWN_PUZZLE).run()
+    app.selectbox(key="compare_runs").set_value(1).run()
+    app.button(key="compare").click().run()
+
+    assert not app.exception
+    results = [row["Result"] for row in read_table(app).values()]
+    assert results == ["Unsolvable"] * 3 + [STUCK]
+    assert len(app.get("plotly_chart")) == 0
+    assert "has no solution" in " ".join(item.value for item in app.markdown)
+
+
 # --- Chart ---
 
 def test_bar_chart_uses_the_given_values_and_starts_at_zero():
@@ -156,6 +172,13 @@ def test_stuck_logic_engine_is_never_called_fastest():
 def test_nodes_and_time_are_compared_as_measured(mrv_seconds, expected):
     rows = make_rows((100, 0.5), (50, mrv_seconds), (40, 0.05))
     assert expected in " ".join(explain_results(rows))
+
+
+def test_mrv_is_not_praised_when_it_explores_as_many_nodes():
+    text = " ".join(explain_results(make_rows((50, 0.5), (50, 0.1), (40, 0.05))))
+    assert "MRV explored 50 nodes and Basic Backtracking 50." in text
+    assert "also faster" not in text
+    assert "Fewer nodes" not in text
 
 
 def test_time_limit_and_no_solution_are_described():

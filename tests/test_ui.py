@@ -223,6 +223,15 @@ def test_time_limit_is_not_called_unsolvable(loaded, monkeypatch):
     assert len(loaded.error) == 0
 
 
+@pytest.mark.parametrize("check", ["is_solved", "preserves_givens"])
+def test_wrong_answer_is_never_shown(loaded, monkeypatch, check):
+    """Pretend that the solver made a mistake, by making one check fail."""
+    monkeypatch.setattr(solver_page, check, lambda *grids: False)
+    click(loaded, "solve")
+    assert "returned a wrong answer" in loaded.error[0].value
+    assert shown_solutions(loaded) == []
+
+
 def test_several_solutions_are_mentioned(app, loaded):
     click(app, "clear")
     click(app, "solve")

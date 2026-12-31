@@ -188,6 +188,7 @@ lists only work that actually happened.
 | Task | What Claude did |
 |---|---|
 | J1 | Rewrote `CONTRIBUTING.md` for a team that shares one laptop |
+| M1 | Wrote tests for messages that no test covered: wrong solver answer, unsolvable comparison, equal node counts |
 
 ## Limitations of AI assistance
 
