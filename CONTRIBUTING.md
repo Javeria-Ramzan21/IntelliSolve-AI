@@ -132,7 +132,7 @@ they must read it, test it and be able to explain it.
 | Yes | H1 | Reject invalid benchmark repeat counts clearly | Meer Haseeb |
 | Yes | H2 | Explain how to create missing benchmark results | Meer Haseeb |
 | Yes | H3 | Run the tests automatically on GitHub | Meer Haseeb |
-| | H4 | Download the comparison results as a CSV file | Meer Haseeb |
+| Yes | H4 | Download the comparison results as a CSV file | Meer Haseeb |
 | | H5 | Compare all sample puzzles at once | Meer Haseeb |
 
 Optional tasks, only if the team agrees later: a Locked Candidates rule, a Least

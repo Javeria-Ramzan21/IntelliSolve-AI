@@ -1,5 +1,7 @@
 """Tests for the comparison page and the sentences that describe its results."""
 
+import csv
+import io
 from pathlib import Path
 
 import pytest
@@ -10,7 +12,7 @@ from core.metrics import SolveStatus
 from data.puzzles import PUZZLES
 from evaluation.benchmark import ALGORITHM_NAMES, LOGIC_NAME, BenchmarkRow, run_benchmark
 from evaluation.summary import explain_results
-from ui.comparison import OWN_PUZZLE, STUCK, bar_chart, table_rows
+from ui.comparison import OWN_PUZZLE, STUCK, bar_chart, table_csv, table_rows
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
 EASY, HARD = PUZZLES[1], PUZZLES[4]
@@ -127,6 +129,24 @@ def test_unsolvable_own_puzzle_is_explained_without_charts():
     assert results == ["Unsolvable"] * 3 + [STUCK]
     assert len(app.get("plotly_chart")) == 0
     assert "has no solution" in " ".join(item.value for item in app.markdown)
+
+
+# --- Download ---
+
+def test_csv_contains_the_table_on_screen(app):
+    compare(app, EASY)
+    assert app.get("download_button")[0].proto.label == "Download table (CSV)"
+    rows = app.session_state["comparison"][2]
+    saved = list(csv.DictReader(io.StringIO(table_csv(rows))))
+    assert all(row.pop("Puzzle") == EASY.name for row in saved)
+    assert all(row.pop("Difficulty") == "Easy" for row in saved)
+    assert saved == app.dataframe[0].value.to_dict("records")
+
+
+def test_csv_keeps_large_numbers_in_one_column():
+    rows = run_benchmark([PUZZLES[0]], repeats=1)  # 4,209 nodes contains a comma
+    saved = list(csv.DictReader(io.StringIO(table_csv(rows))))
+    assert saved[0]["Nodes explored"] == "4,209"
 
 
 # --- Chart ---

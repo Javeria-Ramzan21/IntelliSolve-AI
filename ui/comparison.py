@@ -1,5 +1,8 @@
 """The "Compare Algorithms" page: all four algorithms on the same puzzle."""
 
+import csv
+import io
+
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -56,6 +59,19 @@ def table_rows(rows):
     return table
 
 
+def table_csv(rows):
+    """Return the comparison table as CSV text, with the puzzle on each line."""
+    table = [
+        {"Puzzle": row.puzzle, "Difficulty": row.difficulty, **cells}
+        for row, cells in zip(rows, table_rows(rows))
+    ]
+    text = io.StringIO(newline="")
+    writer = csv.DictWriter(text, fieldnames=list(table[0]))
+    writer.writeheader()
+    writer.writerows(table)
+    return text.getvalue()
+
+
 def bar_chart(names, values, labels, axis_title):
     """Return a horizontal bar chart with the exact value beside each bar."""
     figure = go.Figure(go.Bar(
@@ -102,6 +118,9 @@ def _show_charts(rows):
 def _show_results(rows, repeats):
     st.dataframe(table_rows(rows), hide_index=True, width="stretch")
     st.caption("N/A means that the measurement does not apply to that algorithm.")
+    st.download_button("Download table (CSV)", table_csv(rows).encode("utf-8-sig"),
+                       "comparison.csv", "text/csv", key="download_csv",
+                       on_click="ignore")  # utf-8-sig helps Excel read the file
     _show_charts(rows)
 
     st.subheader("What these results show")
