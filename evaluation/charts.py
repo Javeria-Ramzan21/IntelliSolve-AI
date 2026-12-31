@@ -66,7 +66,13 @@ def draw_chart(results, column, title, axis_label):
 
 
 def main():
-    results = load_results()
+    if not RESULTS_FILE.exists():
+        raise SystemExit(
+            f"No saved results at {RESULTS_FILE}.\n"
+            "Create them first: "
+            ".venv/Scripts/python.exe -m evaluation.benchmark --save"
+        )
+    results = load_results(RESULTS_FILE)
     IMAGES.mkdir(parents=True, exist_ok=True)
     for column, title, axis_label, filename in (
         ("Median ms", "Median solving time",

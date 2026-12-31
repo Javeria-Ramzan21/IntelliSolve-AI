@@ -1,6 +1,9 @@
 """Tests for saving benchmark results and drawing the report charts."""
 
+import pytest
+
 from data.puzzles import PUZZLES
+from evaluation import charts
 from evaluation.benchmark import ALGORITHM_NAMES, build_report, run_benchmark
 from evaluation.charts import draw_chart, load_results
 
@@ -36,3 +39,18 @@ def test_readme_shows_the_saved_results():
     for line in RESULTS_FILE.read_text(encoding="utf-8").splitlines():
         if line.startswith("|"):
             assert line in readme
+
+
+def test_command_explains_missing_results(monkeypatch, tmp_path):
+    monkeypatch.setattr(charts, "RESULTS_FILE", tmp_path / "missing.md")
+    monkeypatch.setattr(charts, "IMAGES", tmp_path / "images")
+    with pytest.raises(SystemExit, match="evaluation.benchmark --save"):
+        charts.main()
+    assert not charts.IMAGES.exists()
+
+
+def test_command_saves_both_charts(monkeypatch, tmp_path):
+    monkeypatch.setattr(charts, "IMAGES", tmp_path / "images")
+    charts.main()
+    assert sorted(path.name for path in charts.IMAGES.iterdir()) == [
+        "chart_nodes.png", "chart_time.png"]
