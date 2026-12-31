@@ -191,6 +191,7 @@ lists only work that actually happened.
 | M1 | Wrote tests for messages that no test covered: wrong solver answer, unsolvable comparison, equal node counts |
 | H1 | Made the benchmark command explain an invalid number of repeats, with tests |
 | H2 | Made the chart command say how to create missing results, with tests |
+| H3 | Wrote the GitHub Actions file that runs the tests. It has not run on GitHub before the first push |
 
 ## Limitations of AI assistance
 
