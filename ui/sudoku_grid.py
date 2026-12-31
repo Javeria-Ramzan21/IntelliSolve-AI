@@ -1,0 +1,88 @@
+"""The 9x9 input grid and the read-only solution grid.
+
+Streamlit runs the whole script again after every click, and it forgets the
+boxes of a page that is not on screen. So the puzzle is kept in our own
+"board" (nine lists of text), and the boxes are refilled from it.
+"""
+
+import streamlit as st
+
+from core.constraints import EMPTY, SIZE
+from ui.styles import cell_key
+
+BOARD = "board"
+DIGIT_TEXT = tuple("123456789")
+
+
+def text_to_value(text):
+    """Turn the text of one box into a grid value.
+
+    Anything other than a digit is returned unchanged, so that the validator
+    can report it. This file does not decide what is allowed.
+    """
+    text = text.strip()
+    if text in ("", "0"):
+        return EMPTY
+    return int(text) if text in DIGIT_TEXT else text
+
+
+def set_board(grid):
+    """Replace the whole puzzle. Empty cells become blank boxes.
+
+    Use it from a button's on_click, which runs before the boxes are drawn.
+    """
+    board = [["" if value == EMPTY else str(value) for value in row] for row in grid]
+    st.session_state[BOARD] = board
+    for row in range(SIZE):
+        for col in range(SIZE):
+            st.session_state[cell_key(row, col)] = board[row][col]
+
+
+def clear_board():
+    """Empty every cell."""
+    set_board([[EMPTY] * SIZE for _ in range(SIZE)])
+
+
+def current_grid():
+    """Return the puzzle as a grid, even when its page is not on screen."""
+    if BOARD not in st.session_state:
+        clear_board()
+    return [[text_to_value(text) for text in row] for row in st.session_state[BOARD]]
+
+
+def show_input_grid():
+    """Draw the 81 boxes and return the current grid."""
+    if BOARD not in st.session_state:
+        clear_board()
+    board = st.session_state[BOARD]
+
+    with st.container(key="sudoku_grid", gap=None):
+        for row in range(SIZE):
+            columns = st.columns(SIZE, gap=None, wrap=False)
+            for col in range(SIZE):
+                key = cell_key(row, col)
+                if key not in st.session_state:  # Back from another page
+                    st.session_state[key] = board[row][col]
+                board[row][col] = columns[col].text_input(
+                    f"Row {row + 1}, column {col + 1}",
+                    key=key,
+                    max_chars=1,
+                    label_visibility="collapsed",
+                )
+    return current_grid()
+
+
+def solution_html(puzzle, solution):
+    """Return the solution as an HTML table.
+
+    Given numbers and solved numbers get different CSS classes.
+    """
+    rows = []
+    for row in range(SIZE):
+        cells = "".join(
+            f'<td class="{"solved" if puzzle[row][col] == EMPTY else "given"}">'
+            f"{solution[row][col]}</td>"
+            for col in range(SIZE)
+        )
+        rows.append(f"<tr>{cells}</tr>")
+    return f'<table class="solution">{"".join(rows)}</table>'

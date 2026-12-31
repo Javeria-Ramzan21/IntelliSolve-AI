@@ -1,0 +1,6 @@
+# Versions installed and checked together on Python 3.13 (Windows).
+streamlit==1.69.0    # Web interface
+numpy==2.6.0         # 9x9 grid data
+plotly==7.3.0        # Interactive charts in the app
+matplotlib==3.11.2   # Static charts for the documentation
+pytest==9.2.0        # Automated tests

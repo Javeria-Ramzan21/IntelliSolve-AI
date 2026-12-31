@@ -1,0 +1,23 @@
+```gitignore
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*.pyc
+
+# Pytest cache
+.pytest_cache/
+
+# Private settings
+.env
+.streamlit/secrets.toml
+
+# Editor and operating system files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+```

@@ -1,0 +1,13 @@
+# Streamlit reads this file automatically when the app starts.
+[theme]
+base = "light"
+primaryColor = "#0F766E"             # Teal
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5F9" # Light grey
+textColor = "#0F2742"                # Dark navy
+
+[client]
+toolbarMode = "minimal"  # Hide the Deploy button: this app runs locally
+
+[browser]
+gatherUsageStats = false
