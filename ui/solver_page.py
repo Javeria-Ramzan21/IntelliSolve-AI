@@ -80,6 +80,22 @@ def _show_solution(puzzle, solution):
     st.caption("Dark numbers were given. Teal numbers were found by the solver.")
 
 
+def step_rows(steps):
+    """Turn the logic engine's Deductions into the rows of a table."""
+    return [
+        {
+            "Step": position,
+            "Row": step.row + 1,
+            "Column": step.col + 1,
+            "Number": step.number,
+            "Rule": step.rule,
+            # Only a Hidden Single is found in one particular unit.
+            "Found in": f"{step.unit.kind} {step.unit.number}" if step.unit else "cell",
+        }
+        for position, step in enumerate(steps, start=1)
+    ]
+
+
 def _show_logic_outcome(puzzle, result):
     """Explain how far the logic engine got.
 
@@ -105,6 +121,10 @@ def _show_logic_outcome(puzzle, result):
             f"It filled {len(result.steps)} of "
             f"{len(get_empty_cells(puzzle))} empty cells before it stopped."
         )
+
+    if result.steps:
+        with st.expander("Show every step in order"):
+            st.dataframe(step_rows(result.steps), hide_index=True, width="stretch")
 
 
 def _show_search_outcome(outcome):

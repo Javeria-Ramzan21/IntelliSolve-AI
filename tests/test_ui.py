@@ -199,6 +199,29 @@ def test_logic_engine_shows_deductions_and_time(app, sample, deductions):
     assert metrics["Time"].endswith(" ms")
 
 
+@pytest.mark.parametrize("sample", PUZZLES[3:5], ids=lambda p: p.name)
+def test_logic_engine_lists_its_steps_in_order(app, sample):
+    """Following the listed steps by hand must give the same grid."""
+    solve_with_logic_engine(app, sample)
+    result = solve_with_logic(sample.grid)
+    rows = app.dataframe[0].value.to_dict("records")
+    assert [row["Step"] for row in rows] == list(range(1, len(result.steps) + 1))
+    assert [row["Rule"] for row in rows] == [step.rule for step in result.steps]
+    for row in rows:
+        assert (row["Found in"] == "cell") == (row["Rule"] == "Naked Single")
+
+    grid = sample.grid
+    for row in rows:
+        assert grid[row["Row"] - 1][row["Column"] - 1] == 0
+        grid[row["Row"] - 1][row["Column"] - 1] = row["Number"]
+    assert grid == result.grid
+
+
+def test_no_step_list_without_logic_steps(app):
+    solve_with_logic_engine(app, PUZZLES[5])  # Stuck before the first step
+    assert len(app.dataframe) == 0
+
+
 def test_switching_from_logic_engine_to_search(app):
     solve_with_logic_engine(app, PUZZLES[4])
     app.selectbox(key="algorithm").set_value("MRV + Forward Checking").run()
