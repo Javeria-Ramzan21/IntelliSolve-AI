@@ -4,6 +4,7 @@ import pytest
 
 from algorithms import backtracking, forward_checking, mrv_solver
 from data.puzzles import PUZZLES
+from evaluation import benchmark
 from evaluation.benchmark import (
     ALGORITHM_NAMES, LOGIC_NAME, format_success_rates, format_table, run_benchmark,
 )
@@ -86,3 +87,40 @@ def test_table_and_success_rates(rows):
     assert lines[2].count("N/A") == 2  # Basic: deductions, without guessing
     assert lines[5].count("N/A") == 2  # Logic: nodes, backtracks
     assert format_success_rates(rows).splitlines()[-1] == "Logic Engine: solved 4 of 6"
+
+
+# --- Command line ---
+
+@pytest.fixture
+def run_command(monkeypatch, tmp_path):
+    """Run main() on one puzzle. Never touch the project's saved results."""
+    monkeypatch.setattr(benchmark, "RESULTS_FILE", tmp_path / "results.md")
+    monkeypatch.setattr(benchmark, "run_benchmark",
+                        lambda repeats: run_benchmark(PUZZLES[:1], repeats=repeats))
+
+    def run(*arguments):
+        monkeypatch.setattr("sys.argv", ["benchmark", *arguments])
+        benchmark.main()
+        return benchmark.RESULTS_FILE
+
+    return run
+
+
+@pytest.mark.parametrize("repeats", ["0", "-1", "abc", "1.5"])
+def test_command_explains_invalid_repeats(run_command, capsys, repeats):
+    with pytest.raises(SystemExit) as stopped:
+        run_command("--repeats", repeats)
+    assert stopped.value.code == 2  # argparse's code for a wrong command
+    assert f"'{repeats}' is not a whole number of at least 1" in capsys.readouterr().err
+
+
+def test_command_saves_only_when_asked(run_command, capsys):
+    path = run_command("--repeats", "1")
+    printed = capsys.readouterr().out
+    assert "median of 1 runs" in printed
+    assert "Saved to" not in printed
+    assert not path.exists()
+
+    path = run_command("--repeats", "1", "--save")
+    assert "Saved to" in capsys.readouterr().out
+    assert "| Wikipedia Example |" in path.read_text(encoding="utf-8")

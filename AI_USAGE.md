@@ -189,6 +189,7 @@ lists only work that actually happened.
 |---|---|
 | J1 | Rewrote `CONTRIBUTING.md` for a team that shares one laptop |
 | M1 | Wrote tests for messages that no test covered: wrong solver answer, unsolvable comparison, equal node counts |
+| H1 | Made the benchmark command explain an invalid number of repeats, with tests |
 
 ## Limitations of AI assistance
 
