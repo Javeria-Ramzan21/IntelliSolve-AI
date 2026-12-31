@@ -4,6 +4,7 @@ AppTest runs app.py without a browser. It can click buttons, type in boxes and
 read messages, but it cannot check colours or layout.
 """
 
+import re
 from pathlib import Path
 
 import pytest
@@ -252,9 +253,10 @@ def test_logic_engine_lists_its_steps_in_order(app, sample):
         assert (row["Found in"] == "cell") == (row["Rule"] == "Naked Single")
 
     grid = sample.grid
-    for row in rows:
-        assert grid[row["Row"] - 1][row["Column"] - 1] == 0
-        grid[row["Row"] - 1][row["Column"] - 1] = row["Number"]
+    for row in rows:  # For example "7 at row 2, col 6"
+        number, r, c = (int(text) for text in re.findall(r"\d", row["Move"]))
+        assert grid[r - 1][c - 1] == 0
+        grid[r - 1][c - 1] = number
     assert grid == result.grid
 
 

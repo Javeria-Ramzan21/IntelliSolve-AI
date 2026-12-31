@@ -98,9 +98,7 @@ def step_rows(steps):
     return [
         {
             "Step": position,
-            "Row": step.row + 1,
-            "Column": step.col + 1,
-            "Number": step.number,
+            "Move": f"{step.number} at row {step.row + 1}, col {step.col + 1}",
             "Rule": step.rule,
             # Only a Hidden Single is found in one particular unit.
             "Found in": f"{step.unit.kind} {step.unit.number}" if step.unit else "cell",
