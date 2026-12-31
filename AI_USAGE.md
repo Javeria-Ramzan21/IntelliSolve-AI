@@ -197,6 +197,7 @@ lists only work that actually happened.
 | M3 | Added a table of the Logic Engine's steps, with tests that follow the steps by hand |
 | M4 | Added a switch that shows the unfinished grid when logic gets stuck, with tests |
 | J3 | Gave numbers typed into a loaded puzzle their own colour, with tests |
+| J4 | Added a switch that shows the candidates of every empty cell, with tests |
 
 ## Limitations of AI assistance
 

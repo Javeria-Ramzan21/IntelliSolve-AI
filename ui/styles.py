@@ -71,6 +71,8 @@ APP_CSS = f"""
 .solution td:nth-child(3n) {{ border-right: 3px solid {NAVY}; }}
 .solution tr:nth-child(3n) td {{ border-bottom: 3px solid {NAVY}; }}
 .solution .given {{ color: {NAVY}; font-weight: 700; background: #F1F5F9; }}
+.solution .notes {{ color: #475569; font-size: 0.72rem; line-height: 1.15;
+    font-family: Consolas, monospace; letter-spacing: 0.35em; padding-left: 0.35em; }}
 .solution .solved {{ color: {TEAL}; font-weight: 500; background: {LIGHT_TEAL}; }}
 """
 

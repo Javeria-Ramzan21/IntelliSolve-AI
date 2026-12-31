@@ -7,7 +7,8 @@ boxes of a page that is not on screen. So the puzzle is kept in our own
 
 import streamlit as st
 
-from core.constraints import EMPTY, SIZE
+from core.candidates import get_all_candidates
+from core.constraints import BOX_SIZE, DIGITS, EMPTY, SIZE
 from ui.styles import cell_key, highlight_typed_cells
 
 BOARD = "board"
@@ -126,5 +127,27 @@ def solution_html(puzzle, solution):
     rows = []
     for row in range(SIZE):
         cells = "".join(cell_html(row, col) for col in range(SIZE))
+        rows.append(f"<tr>{cells}</tr>")
+    return f'<table class="solution">{"".join(rows)}</table>'
+
+
+def _notes_html(options):
+    """Return candidates as three short lines, each number in its usual place."""
+    marks = [str(number) if number in options else "&nbsp;" for number in DIGITS]
+    lines = [marks[i:i + BOX_SIZE] for i in range(0, SIZE, BOX_SIZE)]
+    return "<br>".join("".join(line) for line in lines)
+
+
+def candidates_html(puzzle):
+    """Return the puzzle as an HTML table, with candidates in the empty cells."""
+    candidates = get_all_candidates(puzzle)
+    rows = []
+    for row in range(SIZE):
+        cells = "".join(
+            f'<td class="notes">{_notes_html(candidates[row, col])}</td>'
+            if puzzle[row][col] == EMPTY
+            else f'<td class="given">{puzzle[row][col]}</td>'
+            for col in range(SIZE)
+        )
         rows.append(f"<tr>{cells}</tr>")
     return f'<table class="solution">{"".join(rows)}</table>'

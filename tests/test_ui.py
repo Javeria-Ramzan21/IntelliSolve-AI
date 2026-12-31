@@ -10,12 +10,13 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from algorithms.logic_engine import get_hint, solve_with_logic
+from core.candidates import get_candidates
 from core.constraints import find_conflicts
 from core.validator import is_solved, validate_puzzle
 from data.puzzles import PUZZLES
 from ui import hints, solver_page
 from ui.styles import LIGHT_AMBER, TEAL
-from ui.sudoku_grid import solution_html, text_to_value
+from ui.sudoku_grid import candidates_html, solution_html, text_to_value
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
 EXAMPLE = PUZZLES[0]
@@ -347,6 +348,40 @@ def test_solution_html_marks_given_and_solved_numbers(puzzle, solution):
     assert html.count('class="given"') == 30
     assert html.count('class="solved"') == 51
     assert html.startswith('<table class="solution"><tr><td class="given">5</td>')
+
+
+# --- Candidates ---
+
+def test_candidates_are_shown_only_on_request(loaded):
+    assert shown_solutions(loaded) == []
+    loaded.toggle(key="show_candidates").set_value(True).run()
+    assert not loaded.exception
+    assert shown_solutions(loaded) == [candidates_html(EXAMPLE.grid)]
+
+
+def test_candidates_match_the_candidate_code(puzzle):
+    cells = candidates_html(puzzle).split("<td")[1:]
+    assert len(cells) == 81
+    for position, cell in enumerate(cells):
+        row, col = divmod(position, 9)
+        text = cell.split(">", 1)[1].split("</td>")[0]
+        numbers = {int(character) for character in text if character.isdigit()}
+        if puzzle[row][col]:
+            assert numbers == {puzzle[row][col]}
+        else:
+            assert numbers == get_candidates(puzzle, row, col)
+
+
+def test_candidates_of_empty_and_full_grids(empty_grid, solution):
+    assert candidates_html(empty_grid).count("123<br>456<br>789") == 81
+    assert 'class="notes"' not in candidates_html(solution)
+
+
+def test_candidates_are_not_offered_for_an_invalid_puzzle(loaded):
+    loaded.toggle(key="show_candidates").set_value(True).run()
+    type_in(loaded, 0, 2, "x")
+    assert not loaded.exception
+    assert shown_solutions(loaded) == []
 
 
 # --- Hints ---

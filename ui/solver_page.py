@@ -12,7 +12,9 @@ from data.puzzles import PUZZLES
 from evaluation.benchmark import ALGORITHM_NAMES, LOGIC_NAME, SEARCH_SOLVERS
 from ui.hints import find_hint, show_hint
 from ui.styles import highlight_problem_cells
-from ui.sudoku_grid import clear_board, set_board, show_input_grid, solution_html
+from ui.sudoku_grid import (
+    candidates_html, clear_board, set_board, show_input_grid, solution_html,
+)
 
 TIME_LIMIT = 30.0            # Seconds allowed for solving
 UNIQUENESS_TIME_LIMIT = 5.0  # Seconds allowed for the "only solution?" check
@@ -40,6 +42,16 @@ def _show_puzzle_picker():
                        on_click=_load_sample, args=(sample,))
     clear_column.button("Clear grid", key="clear", width="stretch",
                         on_click=clear_board)
+
+
+def _show_candidates(puzzle):
+    """Offer a second grid that shows what each empty cell could contain."""
+    if st.toggle("Show candidates", key="show_candidates"):
+        st.html(candidates_html(puzzle))
+        st.caption(
+            "Small numbers are candidates: they are not yet in the same row, column "
+            "or box. This is each empty cell's domain."
+        )
 
 
 def _has_other_solutions(puzzle):
@@ -178,6 +190,9 @@ def show():
 
     validation = validate_puzzle(puzzle)
     highlight_problem_cells(validation.problem_cells)
+    if validation.is_valid:
+        with puzzle_side:
+            _show_candidates(puzzle)
 
     with result_side:
         st.subheader("Result")
