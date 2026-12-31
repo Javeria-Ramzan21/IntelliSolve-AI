@@ -71,6 +71,8 @@ APP_CSS = f"""
 .solution td:nth-child(3n) {{ border-right: 3px solid {NAVY}; }}
 .solution tr:nth-child(3n) td {{ border-bottom: 3px solid {NAVY}; }}
 .solution .given {{ color: {NAVY}; font-weight: 700; background: #F1F5F9; }}
+.solution .notes {{ color: #475569; font-size: 0.72rem; line-height: 1.15;
+    font-family: Consolas, monospace; letter-spacing: 0.35em; padding-left: 0.35em; }}
 .solution .solved {{ color: {TEAL}; font-weight: 500; background: {LIGHT_TEAL}; }}
 """
 
@@ -78,6 +80,13 @@ APP_CSS = f"""
 def apply_styles():
     """Add the app's CSS to the current page."""
     st.html(f"<style>{APP_CSS}</style>")
+
+
+def highlight_typed_cells(cells):
+    """Show numbers the user added in teal, like the solver's numbers."""
+    if cells:
+        st.html(f"<style>{_input_selector(cells)} {{ color: {TEAL}; "
+                f"background: {LIGHT_TEAL}; }}</style>")
 
 
 def highlight_problem_cells(cells):

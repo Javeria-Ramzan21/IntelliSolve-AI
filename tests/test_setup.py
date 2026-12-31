@@ -1,4 +1,4 @@
-"""Phase 1 checks: is the development environment ready?
+"""Setup checks: is the development environment ready?
 
 These tests check the setup only, not any Sudoku features.
 """

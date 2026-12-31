@@ -176,6 +176,39 @@ lists only work that actually happened.
   again, all 81 cells each. The installation was repeated in a new copy, where all
   250 tests passed.
 
+## Planned improvements (31 December 2026)
+
+- **Prompt (summarised):** The team approved a list of improvements and asked Claude
+  to implement, test and commit them without further approval, because of a deadline.
+- **Human contribution:** The team chose the scope, set the rules and decided which
+  ideas to leave out. The team still has to review the code.
+- **AI contribution:** Claude proposed the list, and wrote the code, tests and
+  documentation of every task below.
+
+| Task | What Claude did |
+|---|---|
+| J1 | Rewrote `CONTRIBUTING.md` for a team that shares one laptop |
+| M1 | Wrote tests for messages that no test covered: wrong solver answer, unsolvable comparison, equal node counts |
+| H1 | Made the benchmark command explain an invalid number of repeats, with tests |
+| H2 | Made the chart command say how to create missing results, with tests |
+| H3 | Wrote the GitHub Actions file that runs the tests. It has not run on GitHub before the first push |
+| J2 | Added a message for when the check for other solutions runs out of time, with tests |
+| M2 | Added the Apply hint button, which refuses to act if the grid has changed, with tests |
+| M3 | Added a table of the Logic Engine's steps, with tests that follow the steps by hand |
+| M4 | Added a switch that shows the unfinished grid when logic gets stuck, with tests |
+| J3 | Gave numbers typed into a loaded puzzle their own colour, with tests |
+| J4 | Added a switch that shows the candidates of every empty cell, with tests |
+| J5 | Wrote the code that saves a puzzle to a text file and opens it again, with tests |
+| H4 | Added a CSV download of the comparison table, with tests |
+| H5 | Added a comparison of all six sample puzzles at once, with tests |
+| M5 | Updated the test evidence, the other documents and the screenshots |
+
+- **Verification:** The full test suite was run before each group of commits. All 299
+  tests passed, also in a fresh clone. Ten deliberate mistakes in temporary copies
+  were all detected. A check in Chrome found a cut-off table column, which was fixed.
+- **Not changed:** The solvers, the logic rules, the saved benchmark results and
+  `REFLECTION.md`.
+
 ## Limitations of AI assistance
 
 - AI-generated code and explanations can be wrong, so they must be tested and

@@ -11,8 +11,11 @@ from core.validator import is_solved, preserves_givens, validate_puzzle
 from data.puzzles import PUZZLES
 from evaluation.benchmark import ALGORITHM_NAMES, LOGIC_NAME, SEARCH_SOLVERS
 from ui.hints import find_hint, show_hint
+from ui.puzzle_file import show_puzzle_file
 from ui.styles import highlight_problem_cells
-from ui.sudoku_grid import clear_board, set_board, show_input_grid, solution_html
+from ui.sudoku_grid import (
+    candidates_html, clear_board, set_board, show_input_grid, solution_html,
+)
 
 TIME_LIMIT = 30.0            # Seconds allowed for solving
 UNIQUENESS_TIME_LIMIT = 5.0  # Seconds allowed for the "only solution?" check
@@ -40,6 +43,16 @@ def _show_puzzle_picker():
                        on_click=_load_sample, args=(sample,))
     clear_column.button("Clear grid", key="clear", width="stretch",
                         on_click=clear_board)
+
+
+def _show_candidates(puzzle):
+    """Offer a second grid that shows what each empty cell could contain."""
+    if st.toggle("Show candidates", key="show_candidates"):
+        st.html(candidates_html(puzzle))
+        st.caption(
+            "Small numbers are candidates: they are not yet in the same row, column "
+            "or box. This is each empty cell's domain."
+        )
 
 
 def _has_other_solutions(puzzle):
@@ -80,6 +93,20 @@ def _show_solution(puzzle, solution):
     st.caption("Dark numbers were given. Teal numbers were found by the solver.")
 
 
+def step_rows(steps):
+    """Turn the logic engine's Deductions into the rows of a table."""
+    return [
+        {
+            "Step": position,
+            "Move": f"{step.number} at row {step.row + 1}, col {step.col + 1}",
+            "Rule": step.rule,
+            # Only a Hidden Single is found in one particular unit.
+            "Found in": f"{step.unit.kind} {step.unit.number}" if step.unit else "cell",
+        }
+        for position, step in enumerate(steps, start=1)
+    ]
+
+
 def _show_logic_outcome(puzzle, result):
     """Explain how far the logic engine got.
 
@@ -105,6 +132,17 @@ def _show_logic_outcome(puzzle, result):
             f"It filled {len(result.steps)} of "
             f"{len(get_empty_cells(puzzle))} empty cells before it stopped."
         )
+        # Off at first, so that an unfinished grid is not mistaken for an answer.
+        if result.steps and st.toggle("Show the unfinished grid", key="show_partial"):
+            st.html(solution_html(puzzle, result.grid))
+            st.caption(
+                "Not a solution. Teal numbers were deduced from the numbers in the "
+                "puzzle. Blank cells were not solved."
+            )
+
+    if result.steps:
+        with st.expander("Show every step in order"):
+            st.dataframe(step_rows(result.steps), hide_index=True, width="stretch")
 
 
 def _show_search_outcome(outcome):
@@ -117,6 +155,11 @@ def _show_search_outcome(outcome):
         _show_solution(puzzle, result.solution)
         if outcome["other_solutions"]:
             st.info("This puzzle has more than one solution. This is one of them.")
+        elif outcome["other_solutions"] is None:  # Unknown is not the same as "no"
+            st.info(
+                f"The app could not check within {UNIQUENESS_TIME_LIMIT:g} seconds "
+                "whether this is the only solution."
+            )
         return
 
     if result.status is SolveStatus.UNSOLVABLE:
@@ -143,9 +186,13 @@ def show():
         st.subheader("Puzzle")
         _show_puzzle_picker()
         puzzle = show_input_grid()
+        show_puzzle_file(puzzle)
 
     validation = validate_puzzle(puzzle)
     highlight_problem_cells(validation.problem_cells)
+    if validation.is_valid:
+        with puzzle_side:
+            _show_candidates(puzzle)
 
     with result_side:
         st.subheader("Result")
@@ -172,7 +219,7 @@ def show():
         last_hint = st.session_state.get("last_hint")
         # Old results must not be shown next to a puzzle that has changed.
         if last_hint and last_hint[0] == puzzle:
-            show_hint(last_hint[1])
+            show_hint(*last_hint)
         elif outcome and outcome["puzzle"] == puzzle:
             if outcome["algorithm"] == LOGIC_NAME:
                 _show_logic_outcome(puzzle, outcome["result"])

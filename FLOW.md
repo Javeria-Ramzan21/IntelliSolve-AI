@@ -10,7 +10,7 @@ Each layer uses only the layers below it.
 ```mermaid
 flowchart TD
     User([User]) --> App["app.py<br/>navigation"]
-    App --> UI["ui/<br/>dashboard, solver page, hints, comparison"]
+    App --> UI["ui/<br/>dashboard, solver page, hints,<br/>puzzle files, comparison"]
     UI --> Eval["evaluation/<br/>benchmark, summary"]
     UI --> Alg["algorithms/<br/>three solvers, logic engine, solution counter"]
     UI --> Core["core/<br/>constraints, candidates, validator, metrics"]
@@ -35,7 +35,7 @@ flowchart TD
     E -- Logic Engine --> L[Apply rules until none works]
     L --> M{Grid full?}
     M -- Yes --> R
-    M -- No --> N[Say that the rules were not enough]
+    M -- No --> N[Say that the rules were not enough,<br/>offer the unfinished grid]
     F --> G{Result?}
     G -- Solved --> R[Check the answer again,<br/>then show grid and measurements]
     G -- Unsolvable --> P[Say that no solution exists]
@@ -49,6 +49,7 @@ flowchart TD
 | Generate candidates | `get_candidates()` | `core/candidates.py` |
 | Run and time a search | `run_search()` | `algorithms/common.py` |
 | Check the answer | `is_solved()`, `preserves_givens()` | `core/validator.py` |
+| Save or open a file | `puzzle_to_text()`, `text_to_puzzle()` | `ui/puzzle_file.py` |
 | Show the result | `_show_search_outcome()`, `_show_logic_outcome()` | `ui/solver_page.py` |
 
 ## 3. Search and backtracking
@@ -84,6 +85,7 @@ flowchart TD
     E -- No --> F[Say that neither rule applies]
     E -- Yes --> G{Does a search find<br/>a solution?}
     G -- Yes --> H[Show the number, highlight<br/>the cell, explain why]
+    H --> K["Apply hint (optional):<br/>place the number"]
     G -- No --> I[Say that a number<br/>on the grid is wrong]
     G -- Time ran out --> J[Say that it could<br/>not be verified]
 ```

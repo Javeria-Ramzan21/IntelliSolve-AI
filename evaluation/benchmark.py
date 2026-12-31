@@ -170,9 +170,23 @@ def build_report(rows, repeats):
     )
 
 
+def _positive_int(text):
+    """Read a whole number of at least 1, or let argparse explain the problem."""
+    try:
+        value = int(text)
+    except ValueError:
+        value = 0
+    if value < 1:
+        raise argparse.ArgumentTypeError(
+            f"{text!r} is not a whole number of at least 1"
+        )
+    return value
+
+
 def main():
     parser = argparse.ArgumentParser(description="Compare the Sudoku algorithms.")
-    parser.add_argument("--repeats", type=int, default=5, help="runs per algorithm")
+    parser.add_argument("--repeats", type=_positive_int, default=5,
+                        help="runs per algorithm")
     parser.add_argument("--save", action="store_true", help="also save the results")
     options = parser.parse_args()
 

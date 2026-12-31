@@ -1,5 +1,7 @@
 """Tests for the comparison page and the sentences that describe its results."""
 
+import csv
+import io
 from pathlib import Path
 
 import pytest
@@ -10,7 +12,9 @@ from core.metrics import SolveStatus
 from data.puzzles import PUZZLES
 from evaluation.benchmark import ALGORITHM_NAMES, LOGIC_NAME, BenchmarkRow, run_benchmark
 from evaluation.summary import explain_results
-from ui.comparison import OWN_PUZZLE, STUCK, bar_chart, table_rows
+from ui.comparison import (
+    ALL_PUZZLES, OWN_PUZZLE, STUCK, bar_chart, table_csv, table_rows,
+)
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
 EASY, HARD = PUZZLES[1], PUZZLES[4]
@@ -113,6 +117,63 @@ def test_empty_or_invalid_own_puzzle_is_not_compared():
     assert "compare" not in [button.key for button in app.button]
 
 
+def test_unsolvable_own_puzzle_is_explained_without_charts():
+    app = open_with_own_puzzle(None)
+    app.radio(key="page").set_value("Solve a Puzzle").run()
+    app.text_input(key="cell_0_2").set_value("1").run()  # The answer is 4
+    app.radio(key="page").set_value("Compare Algorithms").run()
+    app.selectbox(key="compare_puzzle").select(OWN_PUZZLE).run()
+    app.selectbox(key="compare_runs").set_value(1).run()
+    app.button(key="compare").click().run()
+
+    assert not app.exception
+    results = [row["Result"] for row in read_table(app).values()]
+    assert results == ["Unsolvable"] * 3 + [STUCK]
+    assert len(app.get("plotly_chart")) == 0
+    assert "has no solution" in " ".join(item.value for item in app.markdown)
+
+
+def test_all_sample_puzzles_can_be_compared(app):
+    app.selectbox(key="compare_puzzle").select(ALL_PUZZLES).run()
+    assert "every puzzle" in app.info[0].value
+    app.button(key="compare").click().run()
+    assert not app.exception
+
+    solved, measurements = (item.value.to_dict("records") for item in app.dataframe)
+    assert [tuple(row.values()) for row in solved] == [
+        ("Basic Backtracking", "6 of 6"), ("MRV Backtracking", "6 of 6"),
+        ("MRV + Forward Checking", "6 of 6"), (LOGIC_NAME, "4 of 6"),
+    ]
+    assert [(row["Puzzle"], row["Algorithm"]) for row in measurements] == [
+        (puzzle.name, name) for puzzle in PUZZLES for name in ALGORITHM_NAMES
+    ]
+    stuck = {row["Puzzle"] for row in measurements if row["Result"] == STUCK}
+    assert stuck == {puzzle.name for puzzle in PUZZLES if puzzle.difficulty == "Hard"}
+    assert len(app.get("plotly_chart")) == 0
+
+    # The results of all puzzles must not stay next to a single puzzle.
+    app.selectbox(key="compare_puzzle").select(EASY).run()
+    assert len(app.dataframe) == 0
+
+
+# --- Download ---
+
+def test_csv_contains_the_table_on_screen(app):
+    compare(app, EASY)
+    assert app.get("download_button")[0].proto.label == "Download table (CSV)"
+    rows = app.session_state["comparison"][2]
+    saved = list(csv.DictReader(io.StringIO(table_csv(rows))))
+    assert all(row.pop("Puzzle") == EASY.name for row in saved)
+    assert all(row.pop("Difficulty") == "Easy" for row in saved)
+    assert saved == app.dataframe[0].value.to_dict("records")
+
+
+def test_csv_keeps_large_numbers_in_one_column():
+    rows = run_benchmark([PUZZLES[0]], repeats=1)  # 4,209 nodes contains a comma
+    saved = list(csv.DictReader(io.StringIO(table_csv(rows))))
+    assert saved[0]["Nodes explored"] == "4,209"
+
+
 # --- Chart ---
 
 def test_bar_chart_uses_the_given_values_and_starts_at_zero():
@@ -156,6 +217,13 @@ def test_stuck_logic_engine_is_never_called_fastest():
 def test_nodes_and_time_are_compared_as_measured(mrv_seconds, expected):
     rows = make_rows((100, 0.5), (50, mrv_seconds), (40, 0.05))
     assert expected in " ".join(explain_results(rows))
+
+
+def test_mrv_is_not_praised_when_it_explores_as_many_nodes():
+    text = " ".join(explain_results(make_rows((50, 0.5), (50, 0.1), (40, 0.05))))
+    assert "MRV explored 50 nodes and Basic Backtracking 50." in text
+    assert "also faster" not in text
+    assert "Fewer nodes" not in text
 
 
 def test_time_limit_and_no_solution_are_described():

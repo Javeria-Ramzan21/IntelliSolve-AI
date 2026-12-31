@@ -212,7 +212,8 @@ Follow one click on **Solve** with MRV + Forward Checking:
     and draws it.
 
 For **Hint**, follow `find_hint()` in `ui/hints.py`: `get_hint()` finds a deduction,
-then `check_solvability()` confirms that the grid has a solution.
+then `check_solvability()` confirms that the grid has a solution. **Apply hint** calls
+`place_number()` in `ui/sudoku_grid.py`.
 
 ---
 
@@ -256,6 +257,22 @@ rules get stuck. The number of empty cells does not decide it.
 
 **`ui/hints.py`: why are there three outcomes?**
 Solvable, unsolvable and unknown. Only a confirmed solution allows a hint.
+
+**`ui/sudoku_grid.py`: why does `place_number()` compare the grid with the puzzle?**
+The user may type a number and press **Apply hint** straight afterwards. The hint was
+made for the older grid, so it might no longer be correct. Then nothing is placed.
+
+**`ui/sudoku_grid.py`: how does the app know which numbers were typed?**
+`set_board()` remembers the grid that was loaded. `find_typed_cells()` returns the
+cells that differ from it.
+
+**`ui/puzzle_file.py`: why does it not check for duplicates?**
+It checks only the format of the file. The solver page validates every grid, wherever
+it came from, so the Sudoku rules stay in one place.
+
+**`ui/solver_page.py`: what if the check for a second solution runs out of time?**
+The solution is still correct, but the app says that it could not check whether it is
+the only one. Unknown is not the same as "no".
 
 **`ui/comparison.py`: why is the Logic Engine sometimes missing from the time chart?**
 It did not finish, so its time is not a solving time.

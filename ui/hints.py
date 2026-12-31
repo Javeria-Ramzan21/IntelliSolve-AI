@@ -12,6 +12,7 @@ from algorithms.logic_engine import Hint, get_hint
 from algorithms.solution_counter import count_solutions
 from core.metrics import SearchLimitReached
 from ui.styles import highlight_hint_cell
+from ui.sudoku_grid import place_number
 
 CHECK_TIME_LIMIT = 5.0  # Seconds allowed for checking the grid
 
@@ -62,8 +63,11 @@ def find_hint(puzzle):
     )
 
 
-def show_hint(hint):
-    """Display a hint and highlight its cell, or say why there is none."""
+def show_hint(puzzle, hint):
+    """Display a hint for this puzzle, or say why there is none.
+
+    The number is placed only if the user presses Apply hint.
+    """
     if hint.deduction is None:
         st.info(hint.message)
         return
@@ -76,6 +80,8 @@ def show_hint(hint):
     cell_column.metric("Cell", f"Row {move.row + 1}, col {move.col + 1}")
     value_column.metric("Value", move.number)
     rule_column.metric("Rule", move.rule)
+    st.button("Apply hint", key="apply_hint", on_click=place_number,
+              args=(puzzle, move.row, move.col, move.number))
 
     candidates = ", ".join(str(number) for number in sorted(hint.candidates))
     st.write(f"**Candidates for this cell:** {candidates}")

@@ -4,18 +4,20 @@ AppTest runs app.py without a browser. It can click buttons, type in boxes and
 read messages, but it cannot check colours or layout.
 """
 
+import re
 from pathlib import Path
 
 import pytest
 from streamlit.testing.v1 import AppTest
 
 from algorithms.logic_engine import get_hint, solve_with_logic
+from core.candidates import get_candidates
 from core.constraints import find_conflicts
 from core.validator import is_solved, validate_puzzle
 from data.puzzles import PUZZLES
 from ui import hints, solver_page
-from ui.styles import LIGHT_AMBER
-from ui.sudoku_grid import solution_html, text_to_value
+from ui.styles import LIGHT_AMBER, TEAL
+from ui.sudoku_grid import candidates_html, solution_html, text_to_value
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
 EXAMPLE = PUZZLES[0]
@@ -109,6 +111,46 @@ def test_clear_empties_the_grid(loaded):
     assert read_boxes(loaded) == [[""] * 9] * 9
 
 
+def typed_cells_css(app):
+    """Return the CSS that marks typed numbers, or "" if there is none."""
+    found = [h.proto.body for h in app.get("html")
+             if h.proto.body.startswith("<style>.st-key") and f"color: {TEAL}" in h.proto.body]
+    return "".join(found)
+
+
+def test_typed_numbers_look_different_from_loaded_ones(loaded):
+    assert typed_cells_css(loaded) == ""
+    type_in(loaded, 0, 2, "4")   # Fills an empty cell
+    type_in(loaded, 8, 8, "3")   # Replaces the loaded 9
+    css = typed_cells_css(loaded)
+    assert css.count("st-key-cell") == 2
+    assert "cell_0_2" in css and "cell_8_8" in css
+    type_in(loaded, 0, 2, "")
+    type_in(loaded, 8, 8, "9")
+    assert typed_cells_css(loaded) == ""
+
+
+def test_typed_numbers_are_remembered_on_another_page(loaded):
+    type_in(loaded, 0, 2, "4")
+    loaded.radio(key="page").set_value("Home").run()
+    loaded.radio(key="page").set_value("Solve a Puzzle").run()
+    assert "cell_0_2" in typed_cells_css(loaded)
+
+
+def test_puzzle_typed_from_the_start_has_only_given_numbers(app):
+    type_in(app, 0, 0, "5")
+    assert typed_cells_css(app) == ""
+
+
+def test_loading_or_clearing_forgets_typed_numbers(loaded):
+    type_in(loaded, 0, 2, "4")
+    click(loaded, "load")
+    assert typed_cells_css(loaded) == ""
+    type_in(loaded, 0, 2, "4")
+    click(loaded, "clear")
+    assert typed_cells_css(loaded) == ""
+
+
 # --- Validation ---
 
 def test_duplicate_is_explained_and_not_solved(loaded):
@@ -199,6 +241,48 @@ def test_logic_engine_shows_deductions_and_time(app, sample, deductions):
     assert metrics["Time"].endswith(" ms")
 
 
+@pytest.mark.parametrize("sample", PUZZLES[3:5], ids=lambda p: p.name)
+def test_logic_engine_lists_its_steps_in_order(app, sample):
+    """Following the listed steps by hand must give the same grid."""
+    solve_with_logic_engine(app, sample)
+    result = solve_with_logic(sample.grid)
+    rows = app.dataframe[0].value.to_dict("records")
+    assert [row["Step"] for row in rows] == list(range(1, len(result.steps) + 1))
+    assert [row["Rule"] for row in rows] == [step.rule for step in result.steps]
+    for row in rows:
+        assert (row["Found in"] == "cell") == (row["Rule"] == "Naked Single")
+
+    grid = sample.grid
+    for row in rows:  # For example "7 at row 2, col 6"
+        number, r, c = (int(text) for text in re.findall(r"\d", row["Move"]))
+        assert grid[r - 1][c - 1] == 0
+        grid[r - 1][c - 1] = number
+    assert grid == result.grid
+
+
+def test_unfinished_grid_is_shown_only_on_request(app):
+    sample = PUZZLES[4]
+    solve_with_logic_engine(app, sample)
+    assert shown_solutions(app) == []
+    app.toggle(key="show_partial").set_value(True).run()
+    (html,) = shown_solutions(app)
+    given = sum(value != 0 for row in sample.grid for value in row)
+    assert html.count('class="given"') == given
+    assert html.count('class="solved"') == 13
+    assert html.count("<td></td>") == 81 - given - 13
+    assert any("Not a solution" in caption.value for caption in app.caption)
+
+
+def test_unfinished_grid_is_not_offered_without_steps(app):
+    solve_with_logic_engine(app, PUZZLES[5])
+    assert "show_partial" not in [toggle.key for toggle in app.toggle]
+
+
+def test_no_step_list_without_logic_steps(app):
+    solve_with_logic_engine(app, PUZZLES[5])  # Stuck before the first step
+    assert len(app.dataframe) == 0
+
+
 def test_switching_from_logic_engine_to_search(app):
     solve_with_logic_engine(app, PUZZLES[4])
     app.selectbox(key="algorithm").set_value("MRV + Forward Checking").run()
@@ -223,10 +307,33 @@ def test_time_limit_is_not_called_unsolvable(loaded, monkeypatch):
     assert len(loaded.error) == 0
 
 
+@pytest.mark.parametrize("check", ["is_solved", "preserves_givens"])
+def test_wrong_answer_is_never_shown(loaded, monkeypatch, check):
+    """Pretend that the solver made a mistake, by making one check fail."""
+    monkeypatch.setattr(solver_page, check, lambda *grids: False)
+    click(loaded, "solve")
+    assert "returned a wrong answer" in loaded.error[0].value
+    assert shown_solutions(loaded) == []
+
+
 def test_several_solutions_are_mentioned(app, loaded):
     click(app, "clear")
     click(app, "solve")
     assert any("more than one solution" in info.value for info in app.info)
+
+
+def test_unfinished_uniqueness_check_is_reported(loaded, monkeypatch):
+    monkeypatch.setattr(solver_page, "UNIQUENESS_TIME_LIMIT", 0.0)
+    click(loaded, "solve")
+    assert len(shown_solutions(loaded)) == 1  # The solution itself is still correct
+    assert "could not check" in loaded.info[0].value
+    assert "only solution" in loaded.info[0].value
+
+
+def test_unique_solution_needs_no_message(loaded):
+    click(loaded, "solve")
+    assert len(shown_solutions(loaded)) == 1
+    assert len(loaded.info) == 0
 
 
 def test_old_answer_disappears_when_the_puzzle_changes(loaded):
@@ -243,6 +350,40 @@ def test_solution_html_marks_given_and_solved_numbers(puzzle, solution):
     assert html.count('class="given"') == 30
     assert html.count('class="solved"') == 51
     assert html.startswith('<table class="solution"><tr><td class="given">5</td>')
+
+
+# --- Candidates ---
+
+def test_candidates_are_shown_only_on_request(loaded):
+    assert shown_solutions(loaded) == []
+    loaded.toggle(key="show_candidates").set_value(True).run()
+    assert not loaded.exception
+    assert shown_solutions(loaded) == [candidates_html(EXAMPLE.grid)]
+
+
+def test_candidates_match_the_candidate_code(puzzle):
+    cells = candidates_html(puzzle).split("<td")[1:]
+    assert len(cells) == 81
+    for position, cell in enumerate(cells):
+        row, col = divmod(position, 9)
+        text = cell.split(">", 1)[1].split("</td>")[0]
+        numbers = {int(character) for character in text if character.isdigit()}
+        if puzzle[row][col]:
+            assert numbers == {puzzle[row][col]}
+        else:
+            assert numbers == get_candidates(puzzle, row, col)
+
+
+def test_candidates_of_empty_and_full_grids(empty_grid, solution):
+    assert candidates_html(empty_grid).count("123<br>456<br>789") == 81
+    assert 'class="notes"' not in candidates_html(solution)
+
+
+def test_candidates_are_not_offered_for_an_invalid_puzzle(loaded):
+    loaded.toggle(key="show_candidates").set_value(True).run()
+    type_in(loaded, 0, 2, "x")
+    assert not loaded.exception
+    assert shown_solutions(loaded) == []
 
 
 # --- Hints ---
@@ -373,6 +514,35 @@ def test_hint_disappears_when_the_puzzle_changes(loaded):
     type_in(loaded, 4, 4, "5")
     assert hinted_cells(loaded) == []
     assert len(loaded.success) == 0
+
+
+def test_apply_hint_fills_only_the_suggested_cell(loaded):
+    click(loaded, "hint")
+    click(loaded, "apply_hint")
+    assert not loaded.exception
+    expected = EXAMPLE.grid
+    expected[4][4] = 5
+    assert read_boxes(loaded) == as_boxes(expected)
+    assert hinted_cells(loaded) == []  # The old hint is gone
+    click(loaded, "hint")  # The next hint uses the new number
+    assert "row 5, column 5" not in loaded.success[0].value
+
+
+def test_hint_is_not_applied_after_a_last_moment_change(loaded):
+    """The user types a number and presses Apply hint straight afterwards."""
+    click(loaded, "hint")
+    loaded.text_input(key="cell_0_2").set_value("4")  # Sent with the click
+    click(loaded, "apply_hint")
+    expected = EXAMPLE.grid
+    expected[0][2] = 4
+    assert read_boxes(loaded) == as_boxes(expected)
+
+
+def test_apply_hint_is_offered_only_for_a_move(loaded):
+    assert "apply_hint" not in [button.key for button in loaded.button]
+    type_in(loaded, 0, 2, "1")  # Breaks no rule, but the answer is 4
+    click(loaded, "hint")
+    assert "apply_hint" not in [button.key for button in loaded.button]
 
 
 def test_hint_and_solution_replace_each_other(loaded):
