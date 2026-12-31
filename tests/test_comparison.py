@@ -12,7 +12,9 @@ from core.metrics import SolveStatus
 from data.puzzles import PUZZLES
 from evaluation.benchmark import ALGORITHM_NAMES, LOGIC_NAME, BenchmarkRow, run_benchmark
 from evaluation.summary import explain_results
-from ui.comparison import OWN_PUZZLE, STUCK, bar_chart, table_csv, table_rows
+from ui.comparison import (
+    ALL_PUZZLES, OWN_PUZZLE, STUCK, bar_chart, table_csv, table_rows,
+)
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
 EASY, HARD = PUZZLES[1], PUZZLES[4]
@@ -129,6 +131,29 @@ def test_unsolvable_own_puzzle_is_explained_without_charts():
     assert results == ["Unsolvable"] * 3 + [STUCK]
     assert len(app.get("plotly_chart")) == 0
     assert "has no solution" in " ".join(item.value for item in app.markdown)
+
+
+def test_all_sample_puzzles_can_be_compared(app):
+    app.selectbox(key="compare_puzzle").select(ALL_PUZZLES).run()
+    assert "every puzzle" in app.info[0].value
+    app.button(key="compare").click().run()
+    assert not app.exception
+
+    solved, measurements = (item.value.to_dict("records") for item in app.dataframe)
+    assert [tuple(row.values()) for row in solved] == [
+        ("Basic Backtracking", "6 of 6"), ("MRV Backtracking", "6 of 6"),
+        ("MRV + Forward Checking", "6 of 6"), (LOGIC_NAME, "4 of 6"),
+    ]
+    assert [(row["Puzzle"], row["Algorithm"]) for row in measurements] == [
+        (puzzle.name, name) for puzzle in PUZZLES for name in ALGORITHM_NAMES
+    ]
+    stuck = {row["Puzzle"] for row in measurements if row["Result"] == STUCK}
+    assert stuck == {puzzle.name for puzzle in PUZZLES if puzzle.difficulty == "Hard"}
+    assert len(app.get("plotly_chart")) == 0
+
+    # The results of all puzzles must not stay next to a single puzzle.
+    app.selectbox(key="compare_puzzle").select(EASY).run()
+    assert len(app.dataframe) == 0
 
 
 # --- Download ---

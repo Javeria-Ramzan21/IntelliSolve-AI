@@ -200,6 +200,7 @@ lists only work that actually happened.
 | J4 | Added a switch that shows the candidates of every empty cell, with tests |
 | J5 | Wrote the code that saves a puzzle to a text file and opens it again, with tests |
 | H4 | Added a CSV download of the comparison table, with tests |
+| H5 | Added a comparison of all six sample puzzles at once, with tests |
 
 ## Limitations of AI assistance
 

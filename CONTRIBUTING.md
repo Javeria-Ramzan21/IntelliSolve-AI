@@ -133,7 +133,7 @@ they must read it, test it and be able to explain it.
 | Yes | H2 | Explain how to create missing benchmark results | Meer Haseeb |
 | Yes | H3 | Run the tests automatically on GitHub | Meer Haseeb |
 | Yes | H4 | Download the comparison results as a CSV file | Meer Haseeb |
-| | H5 | Compare all sample puzzles at once | Meer Haseeb |
+| Yes | H5 | Compare all sample puzzles at once | Meer Haseeb |
 
 Optional tasks, only if the team agrees later: a Locked Candidates rule, a Least
 Constraining Value solver, and a test of the app by a classmate.
